@@ -4,69 +4,71 @@ import terror from "./assets/terror-attacks.webp";
 import mobility from "./assets/mobility.webp";
 import news from "./assets/news-summarizer.webp";
 
+/** The scroll story: two quotes, one project in parallax, the loops, then the statement. */
+export const opening = {
+  /** Spoken by this person; each quote is one beat, one string per line. */
+  speaker: "Capt Evan Price",
+  quotes: [
+    ["I was really excited when I saw Watchtower…"],
+    ["…it ingests intelligence to create most likely and most dangerous courses of action…"],
+    ["Watchtower has great potential…"],
+    ["…I think it’s something that can support our force very well."],
+  ],
+  sortie: {
+    first: "Watchtower was something I built",
+    second: "to support national security priorities.",
+  },
+  statement: "I deliver solutions that people want.",
+};
+
 export const person = {
   name: "Martin So",
   role: "Solutions architect lead",
   org: "Panoptica Technologies",
-  headline: "I architect systems that carry intelligence from collection to decision.",
-  intro:
-    "Co-Founder and CEO of Panoptica Technologies, where I lead solutions architecture. Alongside that, more than nine years as an intelligence operator in the Canadian Army Reserve, and data roles across the Department of National Defence. I design the pipelines, models and interfaces that turn scattered reporting into something a commander can act on.",
   email: "martinytso99@gmail.com",
   workEmail: "martin@panoptica.tech",
   github: "https://github.com/MartinYTSo",
   linkedin: "https://www.linkedin.com/in/martin-so-a26b88140/",
 };
 
-export type Stage = {
-  id: string;
-  title: string;
-  summary: string;
-  built: string;
+/** The cover letter, as the page's main copy. */
+export const letter = {
+  headline: "I start with what the customer needs, before any engineering.",
+  lead: "I am a customer-first problem solver. My work has been showcased in front of institutions such as the U.S. Army, the U.S. Navy, and the Department of War Chief Digital and AI Office.",
+  chapters: [
+    {
+      title: "From concept to government evaluation",
+      tab: "Evaluation",
+      facts: [["Selected by","U.S. Army Futures & Concepts Center"],["Experiment","ITDX26, Fort Huachuca"],["Role","Principal Investigator, JIFX (U.S. Navy)"]],
+      body: "As a founding solutions engineer at Panoptica Technologies, I took an AI/ML intelligence platform (LLM orchestration, geospatial analytics, and data pipelines) from concept to government evaluation. The U.S. Army Futures & Concepts Center selected Panoptica through a competitive Broad Agency Announcement for the Intelligence Technology Discovery Experiment (ITDX26) at Fort Huachuca to co-develop capability for the Army’s “AI Analyst” project. I also served as Principal Investigator at the Joint Interagency Field Experimentation (JIFX) events sponsored by the U.S. Navy, where operators tested Panoptica against government systems in operational conditions and I reported on interoperability.",
+    },
+    {
+      title: "Getting it bought",
+      tab: "Procurement",
+      facts: [["Sales cycle","18 months → 60 days"],["Raised","$100,000 in angel funding"],["Pitched","400+ investors"],["Contract vehicles","NASA SEWP V, USA-TIPS, OMNIA, ITES-SW2"]],
+      body: "The Chief Digital and AI Office (CDAO) approved my work within Panoptica for rapid procurement, which cut the expected sales cycle from 18 months to 60 days. The IARPA Solutions Marketplace also vetted and approved the platform. I pitched government stakeholders and more than 400 investors, which raised $100,000 in angel funding. I also negotiated an aggregator agreement with Carahsoft that opened NASA SEWP V, USA-TIPS, OMNIA, and ITES-SW2.",
+    },
+    {
+      title: "The engineering underneath",
+      tab: "Engineering",
+      facts: [["Services","Docker, FastAPI, AWS SageMaker"],["Releases","GitHub Actions"],["Degree","M.S. Analytics, Georgia Tech"],["Clearances","Canada Level 2 Secret, NATO SECRET, ITAR eligible"]],
+      body: "As an intelligence analyst in the Canadian Army, I designed the APIs for a large-scale data migration, applied role-based access control, and wrote the architecture and deployment documentation that client teams now maintain. I containerized multimodal model services with Docker and FastAPI on AWS SageMaker and automated releases with GitHub Actions. My Master of Science in Analytics is from Georgia Tech. I hold a Government of Canada Level 2 Secret clearance and a NATO SECRET clearance, and I am ITAR eligible.",
+    },
+    {
+      title: "Outside of work",
+      tab: "Community",
+      facts: [["Reviewer","AFCEA Technology Committee"],["Published","Homeland Security Today"]],
+      body: "I serve as a proposal reviewer on an AFCEA Technology Committee and published an article in Homeland Security Today on how AI can accelerate intelligence analysis. That practice teaches me to find the weak assumption in a technical claim before a customer does, and to explain a fix in plain language.",
+    },
+  ],
+  closing:
+    "I would welcome a conversation about how I can help you succeed in technical evaluations and move customers from demo to deployment.",
 };
-
-// The five stages drawn in the 3D scene, in order.
-export const stages: Stage[] = [
-  {
-    id: "collection",
-    title: "Collection",
-    summary:
-      "Open-source reporting, incident reports, imagery and sensor feeds arrive from hundreds of places. Most of it is late, repeated or unverified.",
-    built:
-      "DEFCON Database, a free global crisis and event tracker for open-source analysts.",
-  },
-  {
-    id: "ingest",
-    title: "Ingest",
-    summary:
-      "Normalize every report into one schema and remove the duplicates before an analyst ever sees them.",
-    built: "Deduplication pipelines that cut repeated reporting at the door.",
-  },
-  {
-    id: "fusion",
-    title: "Fusion",
-    summary:
-      "Resolve the same people, places and events across sources, and keep a record of where each fact came from.",
-    built: "A provenance ledger that traces every fused fact back to its source.",
-  },
-  {
-    id: "analysis",
-    title: "Analysis",
-    summary:
-      "Separate chains of related events from isolated incidents, and let specialist AI agents draft the assessment.",
-    built:
-      "Hawkes process models for event cascades and LangGraph multi-agent analysis.",
-  },
-  {
-    id: "decision",
-    title: "Decision",
-    summary:
-      "Close the information gap between echelons, especially when surveillance and reconnaissance assets are limited by degraded and denied environments.",
-    built: "Course-of-action support that updates as new events are observed.",
-  },
-];
 
 export type Work = {
   title: string;
+  /** Short name for the loops graphic. */
+  short: string;
   year: string;
   description: string;
   tags: string[];
@@ -77,21 +79,24 @@ export type Work = {
 export const work: Work[] = [
   {
     title: "Watchtower",
+    short: "Watchtower",
     year: "2025 – now",
     description:
-      "Dual-use AI intelligence platform for defense, homeland security and law enforcement. Multi-agent analysis, deduplication and event-cascade modelling in one pipeline, validated at TRL 4 in a 2026 intelligence discovery experiment.",
-    tags: ["LangGraph", "Hawkes processes", "AWS ECS"],
+      "Dual-use AI intelligence platform for defense, homeland security and law enforcement. Multi-agent analysis, deduplication and event-cascade modelling in one pipeline, selected by the U.S. Army for a 2026 intelligence discovery experiment.",
+    tags: ["LangGraph", "AWS ECS"],
   },
   {
     title: "DEFCON Database",
+    short: "DEFCON Database",
     year: "2026",
     description:
       "An open, free tracker of crises and events worldwide, built for open-source analysts who are tired of paywalled sources.",
-    tags: ["OSINT", "Open data"],
+    tags: ["Public data", "Open data"],
     href: "https://defcondatabase.com",
   },
   {
     title: "Multimodal deception detection",
+    short: "Deception detection",
     year: "Contract",
     description:
       "A system that combines language, voice and video signals to flag deception. The language model reached 90% accuracy, and the system was adopted for a Government of Canada pilot.",
@@ -99,6 +104,7 @@ export const work: Work[] = [
   },
   {
     title: "Detecting terrorist attacks with machine learning",
+    short: "Attack detection",
     year: "Georgia Tech",
     description:
       "Clustering and supervised models (k-means, SVM, logistic regression, random forest) to detect and analyze imminent attacks.",
@@ -108,6 +114,7 @@ export const work: Work[] = [
   },
   {
     title: "Unbiased mobility from traffic cameras",
+    short: "Traffic cameras",
     year: "2021",
     description:
       "Data Science for Social Good at UBC. Extracted traffic counts from city cameras with YOLOv4 and corrected the detection bias.",
@@ -117,6 +124,7 @@ export const work: Work[] = [
   },
   {
     title: "Predicting LA house prices from environmental risk",
+    short: "House prices",
     year: "Personal",
     description:
       "Ensemble model served with FastAPI and Streamlit that prices homes against wildfire and other environmental risks, at 94% accuracy.",
@@ -126,6 +134,7 @@ export const work: Work[] = [
   },
   {
     title: "News article summarizer",
+    short: "News summarizer",
     year: "2022",
     description: "A desktop summarizer for news articles, built with Python and Tkinter.",
     tags: ["Python", "NLP"],

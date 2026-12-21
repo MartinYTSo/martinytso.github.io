@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 
-const INK = new THREE.Color("#1A242C");
-const ACCENT = new THREE.Color("#1D5C86");
+// Warm ink reports on black; the relevant ones burn signal red.
+const INK = new THREE.Color("#F2EEE7");
+const ACCENT = new THREE.Color("#FF3A26");
 
 // Stage centres along the x axis and how wide the stream is at each one.
 // The stream narrows as reports are deduplicated, fused and analyzed.
