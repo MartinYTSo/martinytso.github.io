@@ -166,9 +166,10 @@ a:hover {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  font-size: var(--text-sm);
+  font-size: calc(var(--text-sm) * 1.8);
   font-weight: 500;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   text-decoration: none;
 }
 
@@ -182,7 +183,7 @@ a:hover {
 .site-header nav {
   display: flex;
   gap: clamp(1rem, 3vw, 2rem);
-  font-size: var(--text-sm);
+  font-size: calc(var(--text-sm) * 1.8);
   letter-spacing: 0.01em;
   color: var(--ink-2);
 }
