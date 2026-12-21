@@ -896,198 +896,451 @@ a:hover {
   }
 }
 
-/* Chapters: a fixed statement on the left, a tilted notebook on the right ---- */
-.chapters {
-  height: 520vh;
+/* Chapters: a rollercoaster fly-through. One ribbon winds and climbs; each chapter is
+   a slab on a hilltop, marked up like a blueprint. Scrolling rides the camera along it. */
+.fly {
+  height: 560vh;
 }
 
-.chapters-stage {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  align-items: center;
-  gap: clamp(1.5rem, 4vw, 4rem);
-  padding: var(--header-h) calc(var(--gutter) + 130px) 0 var(--gutter);
+.fly-stage {
+  overflow: hidden;
+  perspective: 1200px;
+  perspective-origin: 50% 50%;
 }
 
-.chapters-heads {
-  display: grid;
+/* Haze toward the horizon, so the far track fades out. */
+.fly-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--bg) 0%, rgb(0 0 0 / 0.55) 14%, transparent 38%);
 }
 
-.chapters-head {
-  grid-area: 1 / 1;
-  will-change: transform, opacity;
+.fly-world {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
 }
 
-.chapters-head.is-later,
-.chapters-view.is-later {
+/* The ribbon, floor grid and ruler are drawn here, with the same camera as the world. */
+.fly-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.fly-frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.fly-slab {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 760px;
+  transform: translate(-50%, -50%) translateZ(44px);
+  transform-style: preserve-3d;
+}
+
+/* Lifted: the card rises off the track and turns to face the viewer, like a flat page. */
+.fly-slab {
+  transition: transform 0.55s var(--ease);
+}
+
+.fly-slab.is-open {
+  transform: translate(-50%, -50%) translateZ(150px) rotateX(var(--lift-rot, -22deg));
+}
+
+.fly-panel {
+  cursor: zoom-in;
+}
+
+.fly-slab.is-open .fly-panel {
+  cursor: zoom-out;
+  box-shadow:
+    0 40px 90px rgb(0 0 0 / 0.85),
+    0 0 0 1px rgb(255 58 38 / 0.9);
+}
+
+.fly-dim,
+.fly-callout {
+  transition: opacity 0.25s var(--ease);
+}
+
+.fly-slab.is-open .fly-dim,
+.fly-slab.is-open .fly-callout {
   opacity: 0;
 }
 
-.chapters-num {
-  margin-bottom: 1.25rem;
+.fly-lift {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgb(242 238 231 / 0.4);
+  border-radius: 3px;
+  background: #000;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color 0.2s var(--ease),
+    transform 0.16s var(--ease);
+}
+
+.fly-lift svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.fly-lift:active {
+  transform: scale(0.94);
+}
+
+.fly-lift:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fly-lift:hover {
+    border-color: var(--accent);
+  }
+}
+
+.fly-panel {
+  position: relative;
+  display: grid;
+  gap: 22px;
+  padding: 40px;
+  border: 2px solid rgb(255 58 38 / 0.75);
+  background: rgb(10 10 10);
+  box-shadow: 0 14px 0 rgb(80 24 18);
+}
+
+.fly-num {
+  display: flex;
+  gap: 18px;
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: var(--text-sm);
+  font-size: 18px;
   letter-spacing: 0.04em;
   color: var(--accent);
 }
 
-.chapters-head h2 {
-  font-size: clamp(2rem, 4.2vw, 4rem);
+.fly-num span {
+  color: var(--ink-3);
+}
+
+.fly-panel h2 {
+  font-size: 50px;
   letter-spacing: -0.04em;
   line-height: 1;
   text-wrap: balance;
 }
 
-.chapters-scene {
-  perspective: 1500px;
-  perspective-origin: 0% 50%;
-}
-
-.chapters-device {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: rgb(14 14 14 / 0.92);
-  box-shadow: 0 30px 80px rgb(0 0 0 / 0.7);
-  transform: rotateY(-16deg) rotateX(5deg) scale(0.94);
-  transform-origin: 0% 50%;
-  will-change: transform;
-}
-
-.chapters-tabs {
-  display: flex;
-  gap: 0.25rem;
-  padding: 0.5rem 0.75rem 0;
-  border-bottom: 1px solid var(--line);
-  overflow: hidden;
-}
-
-.chapters-tab {
-  padding: 0.55rem 0.8rem;
-  border-bottom: 1px solid transparent;
-  margin-bottom: -1px;
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: var(--text-sm);
-  color: var(--ink-3);
-  white-space: nowrap;
-  transition:
-    color 0.25s var(--ease),
-    border-color 0.25s var(--ease);
-}
-
-.chapters-tab.is-active {
-  color: var(--ink);
-  border-bottom-color: var(--accent);
-}
-
-.chapters-views {
-  display: grid;
-  padding: clamp(1rem, 2vw, 1.75rem);
-}
-
-.chapters-view {
-  grid-area: 1 / 1;
-  display: grid;
-  align-content: start;
-  gap: 1.25rem;
-}
-
-.chapters-body {
-  font-size: clamp(0.9rem, 1.1vw, 1.05rem);
-  line-height: 1.55;
-  color: var(--ink);
-}
-
-.chapters-facts {
-  display: grid;
-  border-top: 1px solid var(--line);
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: var(--text-sm);
-}
-
-.chapters-facts div {
-  display: grid;
-  grid-template-columns: minmax(7rem, 0.35fr) 1fr;
-  gap: 1rem;
-  padding: 0.55rem 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.chapters-facts dt {
-  color: var(--ink-3);
-}
-
-.chapters-facts dd {
+.fly-body {
+  font-size: 21px;
+  line-height: 1.5;
   color: var(--ink-2);
 }
 
+.fly-facts {
+  display: grid;
+  border-top: 1px solid var(--line);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 17px;
+}
+
+.fly-facts div {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 18px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.fly-facts dt {
+  color: var(--ink-3);
+}
+
+.fly-facts dd {
+  color: var(--ink-2);
+}
+
+/* A dimension line under the slab, like a drawing. */
+.fly-dim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -64px;
+  height: 20px;
+  border-left: 1px solid rgb(242 238 231 / 0.7);
+  border-right: 1px solid rgb(242 238 231 / 0.7);
+  text-align: center;
+}
+
+.fly-dim::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  height: 1px;
+  background: rgb(242 238 231 / 0.7);
+}
+
+.fly-dim span {
+  position: relative;
+  top: 18px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 24px;
+  color: rgb(242 238 231 / 0.8);
+}
+
+/* A label beside the slab with a leader line to it. */
+.fly-callout {
+  position: absolute;
+  top: 18px;
+  width: 420px;
+  padding-top: 8px;
+  border-top: 1px solid #fff;
+  color: #fff;
+}
+
+.fly-callout.is-right {
+  left: calc(100% + 120px);
+}
+
+.fly-callout.is-left {
+  right: calc(100% + 120px);
+  text-align: right;
+}
+
+.fly-callout b {
+  display: block;
+  font-size: 46px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.fly-callout span {
+  display: block;
+  margin-top: 8px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 20px;
+  color: rgb(242 238 231 / 0.65);
+}
+
+.fly-callout::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  width: 120px;
+  height: 1px;
+  background: #fff;
+}
+
+.fly-callout.is-right::before {
+  right: 100%;
+}
+
+.fly-callout.is-left::before {
+  left: 100%;
+}
+
+.fly-callout::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.fly-callout.is-right::after {
+  left: -131px;
+}
+
+.fly-callout.is-left::after {
+  right: -131px;
+}
+
+/* Heads-up display: where you are in the ride. */
+.fly-hud {
+  position: absolute;
+  z-index: 1;
+  left: var(--gutter);
+  right: calc(var(--gutter) + 130px);
+  bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: var(--text-sm);
+  pointer-events: none;
+}
+
+.fly-count {
+  color: var(--accent);
+  letter-spacing: 0.04em;
+}
+
+.fly-tabs {
+  display: flex;
+  gap: 1.1rem;
+}
+
+.fly-tab {
+  color: var(--ink-3);
+  transition: color 0.25s var(--ease);
+}
+
+.fly-tab.is-active {
+  color: var(--ink);
+}
+
+.fly-bar {
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.fly-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
 @media (max-width: 760px) {
-  .chapters-stage {
-    grid-template-columns: 1fr;
-    align-content: center;
-    gap: 1rem;
-    padding: calc(var(--header-h) + 0.5rem) var(--gutter) 1rem;
+  .fly-slab {
+    width: 560px;
   }
 
-  .chapters-head h2 {
-    font-size: clamp(1.6rem, 8vw, 2.2rem);
+  .fly-panel {
+    gap: 16px;
+    padding: 28px;
   }
 
-  .chapters-num {
-    margin-bottom: 0.5rem;
+  .fly-panel h2 {
+    font-size: 38px;
   }
 
-  .chapters-body {
-    font-size: 0.8rem;
-    line-height: 1.45;
+  .fly-body {
+    font-size: 19px;
   }
 
-  .chapters-facts div {
-    grid-template-columns: 6rem 1fr;
-    padding: 0.35rem 0;
-    gap: 0.5rem;
+  .fly-facts {
+    font-size: 15px;
   }
 
-  .chapters-tab {
-    padding: 0.4rem 0.5rem;
+  .fly-facts div {
+    grid-template-columns: 150px 1fr;
+    gap: 12px;
+  }
+
+  .fly-hud {
+    right: var(--gutter);
+    gap: 0.75rem;
+  }
+
+  .fly-tabs {
+    display: none;
+  }
+
+  .fly-callout {
+    display: none;
   }
 }
 
-.chapters.is-static .chapters-stage {
-  display: block;
+/* Reduced motion: the chapters sit one under another, nothing flies. */
+.fly.is-static {
+  height: auto;
+}
+
+.fly.is-static .fly-stage {
+  position: static;
+  height: auto;
+  overflow: visible;
+  perspective: none;
   padding: clamp(3rem, 10vh, 6rem) var(--gutter);
 }
 
-.chapters.is-static .chapters-heads {
-  display: block;
-  margin-bottom: 2rem;
-}
-
-.chapters.is-static .chapters-head {
-  margin-bottom: 1rem;
-}
-
-.chapters.is-static .chapters-head.is-later {
-  opacity: 1;
-}
-
-.chapters.is-static .chapters-device {
-  transform: none;
-}
-
-.chapters.is-static .chapters-tabs {
+.fly.is-static .fly-stage::after {
   display: none;
 }
 
-.chapters.is-static .chapters-views {
-  display: block;
+.fly.is-static .fly-world {
+  position: static;
+  display: grid;
+  gap: 2rem;
+  width: auto;
+  height: auto;
+  transform: none !important;
 }
 
-.chapters.is-static .chapters-view {
-  margin-bottom: 2.5rem;
+.fly.is-static .fly-lift,
+.fly.is-static .fly-canvas,
+.fly.is-static .fly-dim,
+.fly.is-static .fly-callout,
+.fly.is-static .fly-hud {
+  display: none;
 }
 
-.chapters.is-static .chapters-view.is-later {
+.fly.is-static .fly-frame {
+  position: static;
+  width: auto;
+  height: auto;
+  transform: none !important;
+}
+
+.fly.is-static .fly-slab {
+  position: static;
+  width: auto;
+  max-width: 46rem;
+  transform: none;
+}
+
+.fly.is-static .fly-panel {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  gap: 1rem;
+  padding: 1.5rem;
   opacity: 1;
+  box-shadow: none;
+}
+
+.fly.is-static .fly-panel h2 {
+  font-size: clamp(1.5rem, 3vw, 2.4rem);
+}
+
+.fly.is-static .fly-body {
+  font-size: 1rem;
+}
+
+.fly.is-static .fly-facts {
+  font-size: var(--text-sm);
+}
+
+.fly.is-static .fly-facts div {
+  grid-template-columns: minmax(7rem, 0.35fr) 1fr;
 }
 
 /* Closing: a thin band of light and a word-by-word sentence ------------- */

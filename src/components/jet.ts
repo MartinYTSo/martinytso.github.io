@@ -168,6 +168,43 @@ export function drawJet(
   ctx.globalAlpha = 1;
 }
 
+/**
+ * A vortex of dots behind the jet: three logarithmic arms that wind out from the
+ * middle of its loop and turn as you scroll. `emit` gets each dot's place, size and
+ * strength (0 to 1); it is a callback so drawing and testing share one source.
+ */
+export const SPIRAL_ARMS = 3;
+const SPIRAL_TIGHTNESS = 0.2; // growth of the radius per radian
+export function spiral(
+  W: number,
+  H: number,
+  q: number,
+  emit: (x: number, y: number, size: number, strength: number, arm: number, index: number) => void,
+) {
+  const cx = W * 0.3;
+  const cy = H * 0.47;
+  const reach = Math.max(W, H) * 0.8;
+  const grow = 1 - Math.pow(1 - clamp(q * 3), 3); // unwinds outward over the first part of the flight
+  const fade = 1 - clamp((q - 0.82) / 0.18); // and lets go as the jet leaves
+  const limit = reach * grow;
+  const turn = q * Math.PI * 2.4; // the whole vortex slowly turns with the scroll
+  const spacing = Math.max(11, Math.min(W, H) * 0.022);
+  for (let arm = 0; arm < SPIRAL_ARMS; arm++) {
+    const base = turn + (arm * Math.PI * 2) / SPIRAL_ARMS;
+    let theta = 0;
+    let index = 0;
+    for (let r = 8; r < limit; index++) {
+      const x = cx + Math.cos(base + theta) * r;
+      const y = cy + Math.sin(base + theta) * r * 0.82; // a little flattened, like a disc seen at an angle
+      const strength = (1 - r / reach) * fade;
+      if (strength > 0.02 && x > -20 && x < W + 20 && y > -20 && y < H + 20) emit(x, y, 1 + (r / reach) * 1.6, strength, arm, index);
+      const step = spacing / (r * Math.sqrt(1 + SPIRAL_TIGHTNESS ** 2));
+      theta += step;
+      r = 8 * Math.exp(SPIRAL_TIGHTNESS * theta);
+    }
+  }
+}
+
 export function drawSortie(
   ctx: CanvasRenderingContext2D,
   route: Route,
@@ -178,6 +215,16 @@ export function drawSortie(
   accent: string,
 ) {
   ctx.clearRect(0, 0, W, H);
+  // The vortex first, so the jet and its trail fly over it. Faint, so the sentence stays readable.
+  spiral(W, H, q, (x, y, size, strength, arm, index) => {
+    const lit = index % 9 === 0 && arm === 0;
+    ctx.globalAlpha = Math.min(0.42, strength * 0.5) * (lit ? 1.6 : 1);
+    ctx.fillStyle = lit ? accent : ink;
+    ctx.beginPath();
+    ctx.arc(x, y, size, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
   const length = Math.min(W < 600 ? W * 0.5 : W * 0.3, 440);
   const s = easeLog(q);
   const pos = route.at(s);
