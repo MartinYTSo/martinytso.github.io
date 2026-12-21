@@ -1,11 +1,13 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import App from "./App";
 import { beats } from "./components/Opening";
 import { loopBeats } from "./components/Loops";
 import { bands } from "./components/Closing";
 import { scrambleFrame } from "./components/scramble";
-import { buildJet, easeLog } from "./components/jet";
+import { buildJet, easeLog, spiral, SPIRAL_ARMS } from "./components/jet";
 import { sortie } from "./components/Sortie";
+import { buildRibbon } from "./components/ribbon";
+import { at, buildTrack, camera, cardTilt, dwell, panelS, ride, trackLength } from "./components/flight";
 import { buildTiles, home, stepTiles } from "./components/liquid";
 import { letter, opening, work } from "./content";
 
@@ -53,6 +55,25 @@ describe("Scramble", () => {
   });
 });
 
+describe("Vortex", () => {
+  const dots = (q: number) => {
+    const out: { x: number; y: number; strength: number; arm: number }[] = [];
+    spiral(1440, 900, q, (x, y, _size, strength, arm) => out.push({ x, y, strength, arm }));
+    return out;
+  };
+
+  it("winds out from the loop, turns with the scroll and lets go at the end", () => {
+    expect(dots(0)).toHaveLength(0);
+    const mid = dots(0.5);
+    expect(mid.length).toBeGreaterThan(300);
+    expect(new Set(mid.map((d) => d.arm)).size).toBe(SPIRAL_ARMS);
+    expect(mid.every((d) => d.strength > 0 && d.strength <= 1)).toBe(true);
+    // Scrolling turns it: the same dot sits somewhere else a little later.
+    expect(dots(0.55)[5].x).not.toBeCloseTo(mid[5].x, 1);
+    expect(dots(1)).toHaveLength(0);
+  });
+});
+
 describe("Sortie", () => {
   it("flies on a logarithmic curve: fast at first, easing down, ending with the second line", () => {
     expect(easeLog(0)).toBe(0);
@@ -82,6 +103,108 @@ describe("Liquid layer", () => {
     ptr.active = false;
     for (let i = 0; i < 300; i++) stepTiles(tiles, ptr, 0.016, 1000, 600, 0);
     expect(Math.hypot(t.dx, t.dy)).toBeLessThan(1);
+  });
+});
+
+describe("Fly-through", () => {
+  const track = buildTrack(trackLength(4));
+
+  it("starts at the first chapter, ends at the last, and never rides backward", () => {
+    expect(ride(0, 4).s).toBe(panelS(0));
+    expect(ride(1, 4).s).toBe(panelS(3));
+    let prev = -1;
+    for (let i = 0; i <= 200; i++) {
+      const s = ride(i / 200, 4).s;
+      expect(s).toBeGreaterThanOrEqual(prev);
+      prev = s;
+    }
+  });
+
+  it("slows at each chapter and speeds up on the climb between", () => {
+    // It moves from the very first scroll, but slowly near a chapter and fast between.
+    expect(dwell(0.05, 4)).toBeGreaterThan(0);
+    expect(dwell(0.05, 4)).toBeLessThan(0.05);
+    expect(dwell(1.05, 4)).toBeGreaterThan(1);
+    expect(dwell(0.5, 4)).toBeCloseTo(0.5, 5);
+    expect(dwell(0.5, 4) - dwell(0.4, 4)).toBeGreaterThan(dwell(0.1, 4) - dwell(0, 4));
+    expect(ride(0, 4).near).toBe(1);
+    expect(ride(0.5 / 3, 4).near).toBeLessThan(0.1);
+    expect(ride(0, 4).active).toBe(0);
+  });
+
+  it("drops from the top of a wall into a flat run, with chapter one at the top and the last on the floor", () => {
+    const ps = [0, 1, 2, 3].map((i) => at(track, panelS(i)));
+    // Heights only go down (y grows downward), chapter by chapter.
+    for (let i = 1; i < 4; i++) expect(ps[i].y).toBeGreaterThan(ps[i - 1].y);
+    // The start is a vertical wall, the end is level.
+    expect(track[0].pitch).toBe(90);
+    expect(ps[0].pitch).toBe(90);
+    expect(ps[1].pitch).toBe(90);
+    expect(ps[3].pitch).toBe(0);
+    // Between them the slope eases off smoothly, never steepening again.
+    for (let i = 1; i < track.length; i++) expect(track[i].pitch).toBeLessThanOrEqual(track[i - 1].pitch + 1e-9);
+    // Straight on: no sideways turn or banking.
+    expect(Math.max(...track.map((p) => Math.abs(p.yaw)))).toBe(0);
+    expect(Math.max(...track.map((p) => Math.abs(p.bank)))).toBe(0);
+    // Wall cards stand upright; floor cards lie on the track.
+    expect(cardTilt(ps[0])).toBe(0);
+    expect(cardTilt(ps[3])).toBe(90);
+  });
+
+  it("builds a ribbon of fixed width whose rails stay level with the track", () => {
+    const ribbon = buildRibbon(track);
+    expect(ribbon.l.length).toBe(track.length);
+    for (const i of [0, 20, 60, 100]) {
+      const w = Math.hypot(ribbon.r[i].x - ribbon.l[i].x, ribbon.r[i].y - ribbon.l[i].y, ribbon.r[i].z - ribbon.l[i].z);
+      expect(w).toBeCloseTo(1000, 3);
+      expect(Math.abs(ribbon.c[i].y - (ribbon.l[i].y + ribbon.r[i].y) / 2)).toBeLessThan(1e-6);
+    }
+  });
+
+  it("looks straight across at the wall, and down at the floor", () => {
+    const wall = camera(track, panelS(0));
+    const floor = camera(track, panelS(3));
+    expect(wall.look).toBeLessThan(20);
+    expect(floor.look).toBeGreaterThan(60);
+    const p = at(track, panelS(3));
+    expect(floor.y).toBeLessThan(p.y - 300);
+    expect(floor.z).toBeGreaterThan(p.z + 100);
+    // No creeping zoom toward a chapter: the distance to the view target never changes.
+    for (const sIn of [panelS(0), 1500, panelS(2), panelS(3)]) {
+      const p = at(track, sIn);
+      const c = camera(track, sIn);
+      expect(Math.hypot(c.y - p.y, c.z - p.z)).toBeCloseTo(540, 3);
+    }
+    // The camera never goes upside down or sideways on the way.
+    for (let i = 0; i <= 100; i++) {
+      const c = camera(track, ride(i / 100, 4).s);
+      expect(c.look).toBeGreaterThanOrEqual(0);
+      expect(c.look).toBeLessThan(90);
+      expect(Math.abs(c.roll)).toBe(0);
+    }
+  });
+});
+
+describe("Lifting a card", () => {
+  it("lifts a chapter card off the track and lowers it again", () => {
+    const { container } = render(<App />);
+    const first = container.querySelectorAll(".fly-slab")[0];
+    const btn = screen.getByRole("button", { name: /Lift the Evaluation card flat/ });
+    expect(btn).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(btn);
+    expect(first).toHaveClass("is-open");
+    fireEvent.click(screen.getByRole("button", { name: /Lower the Evaluation card/ }));
+    expect(first).not.toHaveClass("is-open");
+    fireEvent.click(btn);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(first).not.toHaveClass("is-open");
+    // Clicking anywhere on the card lifts it, and the button does not undo that itself.
+    fireEvent.click(screen.getByText(letter.chapters[0].body));
+    expect(first).toHaveClass("is-open");
+    fireEvent.click(screen.getByRole("heading", { level: 2, name: letter.chapters[0].title }));
+    expect(first).not.toHaveClass("is-open");
+    fireEvent.click(btn);
+    expect(first).toHaveClass("is-open");
   });
 });
 
@@ -119,7 +242,6 @@ describe("App", () => {
   });
 });
 
-import { fireEvent } from "@testing-library/react";
 import TiltImage from "./components/TiltImage";
 
 describe("interactions", () => {
